@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karnataka Kitchen - Restaurant POS System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #d35400;
+      --primary-light: #f4a460;
+      --primary-dark: #b84300;
+      --secondary: #28a745;
+      --accent: #dc3545;
+      --warning: #ffc107;
+      --info: #17a2b8;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --white: #ffffff;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --radius: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: 70px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .time-display {
+      background: var(--gray-100);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--white);
+      border-right: 1px solid var(--gray-200);
+      padding: 1rem 0;
+      position: fixed;
+      top: 70px;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 999;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      color: var(--gray-600);
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background: var(--gray-50);
+      color: var(--primary);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 250px;
+      margin-top: 70px;
+      padding: 2rem;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      background: var(--gray-50);
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* Dashboard Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .stat-icon.revenue {
+      background: rgba(211, 84, 0, 0.1);
+      color: var(--primary);
+    }
+
+    .stat-icon.orders {
+      background: rgba(40, 167, 69, 0.1);
+      color: var(--secondary);
+    }
+
+    .stat-icon.tables {
+      background: rgba(23, 162, 184, 0.1);
+      color: var(--info);
+    }
+
+    .stat-icon.pending {
+      background: rgba(220, 53, 69, 0.1);
+      color: var(--accent);
+    }
+
+    .stat-content {
+      flex: 1;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+      border-color: var(--gray-300);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-200);
+      color: var(--gray-800);
+    }
+
+    .btn-danger {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+    }
+
+    .btn-lg {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+    }
+
+    /* Tables */
+    .table-container {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th,
+    .table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .table th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .table tbody tr:hover {
+      background: var(--gray-50);
+    }
+
+    /* Badges */
+    .badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-pending {
+      background: rgba(255, 193, 7, 0.1);
+      color: #856404;
+    }
+
+    .badge-preparing {
+      background: rgba(23, 162, 184, 0.1);
+      color: #0c5460;
+    }
+
+    .badge-served {
+      background: rgba(40, 167, 69, 0.1);
+      color: #155724;
+    }
+
+    .badge-billed {
+      background: rgba(108, 117, 125, 0.1);
+      color: #495057;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--gray-400);
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: var(--radius);
+    }
+
+    .modal-close:hover {
+      background: var(--gray-100);
+      color: var(--gray-600);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(211, 84, 0, 0.1);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--gray-800);
+      color: var(--white);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      z-index: 3000;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    /* Table Grid */
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 1rem;
+    }
+
+    .table-card {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .table-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .table-card.available {
+      border-color: var(--secondary);
+    }
+
+    .table-card.occupied {
+      border-color: var(--accent);
+      background: rgba(220, 53, 69, 0.05);
+    }
+
+    .table-card.reserved {
+      border-color: var(--warning);
+      background: rgba(255, 193, 7, 0.05);
+    }
+
+    .table-number {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 0.5rem;
+    }
+
+    .table-status {
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      margin-bottom: 0.25rem;
+    }
+
+    .table-covers {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .menu-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .menu-image {
+      height: 120px;
+      background: var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    .menu-content {
+      padding: 1rem;
+    }
+
+    .menu-name {
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-description {
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      margin-bottom: 1rem;
+    }
+
+    .menu-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .menu-price {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .menu-category {
+      font-size: 0.75rem;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+
+      .table-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          🪔 Karnataka Kitchen
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="time-display" id="clock">12:00:00</div>
+        <button class="btn btn-primary" onclick="openModal('new-order')">+ New Order</button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <a href="#" class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="nav-icon">📊</span>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('orders', this)">
+        <span class="nav-icon">📋</span>
+        Orders
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('tables', this)">
+        <span class="nav-icon">🪑</span>
+        Tables
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('billing', this)">
+        <span class="nav-icon">🧾</span>
+        Billing
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('menu', this)">
+        <span class="nav-icon">🍽️</span>
+        Menu
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('customers', this)">
+        <span class="nav-icon">👥</span>
+        Customers
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('reports', this)">
+        <span class="nav-icon">📈</span>
+        Reports
+      </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Page -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon revenue">💰</div>
+            <div class="stat-content">
+              <div class="stat-label">Today's Revenue</div>
+              <div class="stat-value" id="revenue-stat">₹0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orders">📦</div>
+            <div class="stat-content">
+              <div class="stat-label">Total Orders</div>
+              <div class="stat-value" id="orders-stat">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon tables">🪑</div>
+            <div class="stat-content">
+              <div class="stat-label">Active Tables</div>
+              <div class="stat-value" id="tables-stat">0/0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon pending">⏳</div>
+            <div class="stat-content">
+              <div class="stat-label">Pending Orders</div>
+              <div class="stat-value" id="pending-stat">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Orders</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Table</th>
+                    <th>Items</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-orders-body">
+                  <!-- Orders will be rendered here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders Page -->
+      <div id="page-orders" class="page">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Order Management</h3>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom: 1rem;">
+              <select id="order-filter" onchange="filterOrders()" class="form-control" style="width: auto;">
+                <option value="all">All Orders</option>
+                <option value="Pending">Pending</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Served">Served</option>
+                <option value="Billed">Billed</option>
+              </select>
+              <button class="btn btn-primary" onclick="openModal('new-order')" style="margin-left: 1rem;">+ New Order</button>
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Table</th>
+                    <th>Items</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Waiter</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-body">
+                  <!-- Orders will be rendered here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tables Page -->
+      <div id="page-tables" class="page">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Table Management</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-grid" id="table-grid">
+              <!-- Tables will be rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing Page -->
+      <div id="page-billing" class="page">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Billing & Receipts</h3>
+          </div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+              <div>
+                <div class="form-group">
+                  <label class="form-label">Select Order</label>
+                  <select id="bill-order" class="form-control">
+                    <option value="">— Select —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Payment Method</label>
+                  <select id="pay-method" class="form-control">
+                    <option>Cash</option>
+                    <option>Card</option>
+                    <option>UPI</option>
+                    <option>Wallet</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Discount (%)</label>
+                  <input type="number" id="discount" placeholder="0" min="0" max="100" class="form-control">
+                </div>
+                <button class="btn btn-primary btn-lg" onclick="generateBill()">Generate Bill</button>
+              </div>
+              <div>
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">Receipt Preview</h3>
+                  </div>
+                  <div class="card-body">
+                    <div id="receipt-preview" style="text-align: center; color: var(--gray-500); padding: 2rem;">
+                      Select an order to generate receipt
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Page -->
+      <div id="page-menu" class="page">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Menu Database</h3>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom: 1rem;">
+              <select id="menu-category" onchange="renderMenu()" class="form-control" style="width: auto;">
+                <option value="all">All Categories</option>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Tiffin">Tiffin</option>
+                <option value="Rice">Rice</option>
+                <option value="Curries">Curries</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Sweets">Sweets</option>
+              </select>
+            </div>
+            <div class="menu-grid" id="menu-grid">
+              <!-- Menu items will be rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customers Page -->
+      <div id="page-customers" class="page">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Customer Database</h3>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom: 1rem;">
+              <input type="text" id="customer-search" placeholder="Search customers..." onkeyup="searchCustomers()" class="form-control" style="width: 300px;">
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Visits</th>
+                    <th>Total Spent</th>
+                    <th>Loyalty</th>
+                    <th>Last Visit</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-body">
+                  <!-- Customers will be rendered here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports Page -->
+      <div id="page-reports" class="page">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon revenue">💰</div>
+            <div class="stat-content">
+              <div class="stat-label">Monthly Revenue</div>
+              <div class="stat-value">₹4.2L</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orders">📦</div>
+            <div class="stat-content">
+              <div class="stat-label">Average Order Value</div>
+              <div class="stat-value">₹485</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon tables">🪑</div>
+            <div class="stat-content">
+              <div class="stat-label">Table Turnover</div>
+              <div class="stat-value">2.8x</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+          <div class="card-header">
+            <h3 class="card-title">Performance Analytics</h3>
+          </div>
+          <div class="card-body">
+            <p style="text-align: center; color: var(--gray-500); padding: 2rem;">
+              Charts and analytics will be displayed here
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-new-order" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">➕ New Order</h3>
+        <button class="modal-close" onclick="closeModal('new-order')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="form-group">
+            <label class="form-label">Table</label>
+            <select id="order-table" class="form-control">
+              <option>Table 01</option>
+              <option>Table 02</option>
+              <option>Table 03</option>
+              <option>Table 04</option>
+              <option>Table 05</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Covers</label>
+            <input type="number" id="order-covers" value="2" min="1" max="10" class="form-control">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label">Customer Name</label>
+          <input type="text" id="order-customer" placeholder="Walk-in Customer" class="form-control">
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label">Category Filter</label>
+          <select id="order-menu-category" onchange="filterOrderMenu()" class="form-control">
+            <option value="all">All Items</option>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Tiffin">Tiffin</option>
+            <option value="Rice">Rice</option>
+            <option value="Curries">Curries</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Sweets">Sweets</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label">Select Items</label>
+          <div id="order-menu-grid" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1rem; background: var(--gray-50);">
+            <!-- Menu items will be rendered here -->
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <label class="form-label">Selected Items</label>
+            <div id="selected-items-summary" style="min-height: 100px; max-height: 200px; overflow-y: auto; border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1rem; background: var(--gray-50);">
+              <div style="color: var(--gray-500); font-style: italic;">No items selected</div>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Order Total</label>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary); text-align: center; padding: 1rem; border: 2px solid var(--primary); border-radius: var(--radius); background: rgba(211, 84, 0, 0.1);">
+              ₹<span id="order-total">0</span>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+          <button class="btn btn-secondary" onclick="clearSelectedItems()" style="flex: 1;">Clear Selection</button>
+          <button class="btn btn-primary" onclick="placeOrder()" style="flex: 1;">Place Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Data
+    let orderCount = 1001;
+    const menuItems = [
+      { id:'M001', name:'Masala Dosa', cat:'Breakfast', price:90, type:'veg', emoji:'🫓', prep:12, rating:4.9 },
+      { id:'M002', name:'Idli Vada', cat:'Breakfast', price:60, type:'veg', emoji:'🍘', prep:8, rating:4.8 },
+      { id:'M003', name:'Poori Bhaji', cat:'Breakfast', price:80, type:'veg', emoji:'🫔', prep:15, rating:4.7 },
+      { id:'M004', name:'Bisi Bele Bath', cat:'Rice', price:120, type:'veg', emoji:'🍛', prep:20, rating:4.8 },
+      { id:'M005', name:'Chitranna', cat:'Rice', price:110, type:'veg', emoji:'🍚', prep:15, rating:4.6 },
+      { id:'M006', name:'Mysore Pak', cat:'Sweets', price:150, type:'veg', emoji:'🧈', prep:25, rating:4.9 },
+      { id:'M007', name:'Filter Coffee', cat:'Beverages', price:30, type:'veg', emoji:'☕', prep:5, rating:4.9 },
+      { id:'M008', name:'Mangalore Buns', cat:'Breakfast', price:70, type:'veg', emoji:'🥖', prep:10, rating:4.5 },
+      { id:'M009', name:'Rava Idli', cat:'Tiffin', price:65, type:'veg', emoji:'🍘', prep:12, rating:4.6 },
+      { id:'M010', name:'Kesari Bath', cat:'Sweets', price:80, type:'veg', emoji:'🧡', prep:15, rating:4.7 }
+    ];
+
+    const customers = [
+      { id:'C001', name:'Kavitha Rajan', phone:'+91 98401 12345', email:'kavitha@gmail.com', visits:28, spent:14200, loyalty:'Gold', last:'2026-05-09' },
+      { id:'C002', name:'Ramesh Kumar', phone:'+91 93812 67890', email:'ramesh.k@gmail.com', visits:15, spent:8900, loyalty:'Silver', last:'2026-05-08' },
+      { id:'C003', name:'Priya Sharma', phone:'+91 98456 23456', email:'priya.s@outlook.com', visits:42, spent:21500, loyalty:'Platinum', last:'2026-05-10' }
+    ];
+
+    const tableData = [
+      { num:1, status:'available', covers:0, cap:2 },
+      { num:2, status:'occupied', covers:2, cap:2 },
+      { num:3, status:'available', covers:0, cap:4 },
+      { num:4, status:'reserved', covers:0, cap:4 },
+      { num:5, status:'occupied', covers:3, cap:4 },
+      { num:6, status:'available', covers:0, cap:2 },
+      { num:7, status:'occupied', covers:2, cap:2 },
+      { num:8, status:'available', covers:0, cap:4 }
+    ];
+
+    const staff = [
+      { id:'S001', name:'Rajan', role:'Waiter', status:'On Duty' },
+      { id:'S002', name:'Kumar', role:'Waiter', status:'On Duty' },
+      { id:'S003', name:'Murugan', role:'Waiter', status:'On Duty' },
+      { id:'S004', name:'Priya', role:'Waiter', status:'On Leave' }
+    ];
+
+    let orders = [
+      { id:'#1001', customer:'Meenakshi Iyer', table:'T-03', items:'Masala Dosa, Filter Coffee', amount:140, status:'Served', waiter:'Rajan', time:'11:20' },
+      { id:'#1002', customer:'Arjun Reddy', table:'T-05', items:'Bisi Bele Bath', amount:180, status:'Preparing', waiter:'Kumar', time:'11:45' },
+      { id:'#1003', customer:'Lakshmi Nair', table:'T-02', items:'Idli Vada', amount:110, status:'Pending', waiter:'Murugan', time:'12:00' }
+    ];
+
+    let selectedOrderItems = {};
+
+    // Page Navigation
+    function showPage(pageId, element) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      
+      // Show selected page
+      const targetPage = document.getElementById(`page-${pageId}`);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
+      
+      // Update nav active state
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      
+      if (element) {
+        element.classList.add('active');
+      }
+      
+      // Render page content
+      renderPage(pageId);
+    }
+
+    function renderPage(pageId) {
+      switch(pageId) {
+        case 'dashboard':
+          renderDashboard();
+          break;
+        case 'orders':
+          renderOrders();
+          break;
+        case 'tables':
+          renderTables();
+          break;
+        case 'billing':
+          renderBilling();
+          break;
+        case 'menu':
+          renderMenu();
+          break;
+        case 'customers':
+          renderCustomers();
+          break;
+        case 'reports':
+          renderReports();
+          break;
+      }
+    }
+
+    // Modal Functions
+    function openModal(modalId) {
+      const modal = document.getElementById(`modal-${modalId}`);
+      if (modal) {
+        modal.classList.add('active');
+        if (modalId === 'new-order') {
+          renderOrderMenu();
+        }
+      }
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(`modal-${modalId}`);
+      if (modal) {
+        modal.classList.remove('active');
+      }
+    }
+
+    // Toast Notification
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (toast) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      }
+    }
+
+    // Dashboard Rendering
+    function renderDashboard() {
+      // Update stats
+      const revenue = orders.filter(o => o.status === 'Billed').reduce((sum, o) => sum + o.amount, 0);
+      const pendingCount = orders.filter(o => o.status === 'Pending').length;
+      const occupiedTables = tableData.filter(t => t.status === 'occupied').length;
+      
+      const revenueStat = document.getElementById('revenue-stat');
+      const ordersStat = document.getElementById('orders-stat');
+      const tablesStat = document.getElementById('tables-stat');
+      const pendingStat = document.getElementById('pending-stat');
+      
+      if (revenueStat) revenueStat.textContent = `₹${revenue.toLocaleString()}`;
+      if (ordersStat) ordersStat.textContent = orders.length;
+      if (tablesStat) tablesStat.textContent = `${occupiedTables}/${tableData.length}`;
+      if (pendingStat) pendingStat.textContent = pendingCount;
+      
+      // Update recent orders table
+      const recentOrdersBody = document.getElementById('recent-orders-body');
+      if (recentOrdersBody) {
+        recentOrdersBody.innerHTML = orders.slice(0, 5).map(order => `
+          <tr>
+            <td><strong>${order.id}</strong></td>
+            <td>${order.table}</td>
+            <td>${order.items}</td>
+            <td>₹${order.amount}</td>
+            <td><span class="badge badge-${order.status.toLowerCase()}">${order.status}</span></td>
+            <td>${order.time}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="advanceOrder('${order.id}')">Advance</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelOrder('${order.id}')">Cancel</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Order Management
+    function renderOrders() {
+      const ordersBody = document.getElementById('orders-body');
+      if (ordersBody) {
+        ordersBody.innerHTML = orders.map(order => `
+          <tr>
+            <td><strong>${order.id}</strong></td>
+            <td>${order.customer}</td>
+            <td>${order.table}</td>
+            <td>${order.items}</td>
+            <td>₹${order.amount}</td>
+            <td><span class="badge badge-${order.status.toLowerCase()}">${order.status}</span></td>
+            <td>${order.waiter}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="advanceOrder('${order.id}')">Advance</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelOrder('${order.id}')">Cancel</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function advanceOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        const statusFlow = ['Pending', 'Preparing', 'Served', 'Billed'];
+        const currentIndex = statusFlow.indexOf(order.status);
+        if (currentIndex < statusFlow.length - 1) {
+          order.status = statusFlow[currentIndex + 1];
+          showToast(`✅ Order ${orderId} advanced to ${order.status}`);
+          renderOrders();
+          renderDashboard();
+          renderBilling();
+        }
+      }
+    }
+
+    function cancelOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = 'Cancelled';
+        showToast(`❌ Order ${orderId} cancelled`);
+        renderOrders();
+        renderDashboard();
+        renderBilling();
+      }
+    }
+
+    // Table Management
+    function renderTables() {
+      const tableGrid = document.getElementById('table-grid');
+      if (tableGrid) {
+        tableGrid.innerHTML = tableData.map(table => `
+          <div class="table-card ${table.status}" onclick="toggleTable(${table.num})">
+            <div class="table-number">T-${table.num.toString().padStart(2, '0')}</div>
+            <div class="table-status">${table.status}</div>
+            <div class="table-covers">${table.covers}/${table.cap} covers</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleTable(tableNum) {
+      const table = tableData.find(t => t.num === tableNum);
+      if (table) {
+        const statusFlow = ['available', 'occupied', 'reserved'];
+        const currentIndex = statusFlow.indexOf(table.status);
+        table.status = statusFlow[(currentIndex + 1) % statusFlow.length];
+        
+        if (table.status === 'occupied') {
+          table.covers = Math.floor(Math.random() * table.cap) + 1;
+        } else {
+          table.covers = 0;
+        }
+        
+        showToast(`🪑 Table T-${tableNum.toString().padStart(2, '0')} → ${table.status}`);
+        renderTables();
+      }
+    }
+
+    // Menu Functions
+    function renderOrderMenu() {
+      const menuGrid = document.getElementById('order-menu-grid');
+      if (menuGrid) {
+        menuGrid.innerHTML = menuItems.map(item => `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border: 1px solid var(--gray-200); border-radius: var(--radius); margin-bottom: 0.5rem;">
+            <div>
+              <strong>${item.emoji} ${item.name}</strong>
+              <span style="color: var(--gray-600); font-size: 0.875rem;">₹${item.price}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button class="btn btn-sm btn-secondary" onclick="updateItemQuantity('${item.id}', -1)">-</button>
+              <span style="min-width: 30px; text-align: center;">${selectedOrderItems[item.id] || 0}</span>
+              <button class="btn btn-sm btn-secondary" onclick="updateItemQuantity('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      updateSelectedItemsSummary();
+    }
+
+    function updateItemQuantity(itemId, change) {
+      const currentQty = selectedOrderItems[itemId] || 0;
+      const newQty = Math.max(0, currentQty + change);
+      
+      if (newQty === 0) {
+        delete selectedOrderItems[itemId];
+      } else {
+        selectedOrderItems[itemId] = newQty;
+      }
+      
+      renderOrderMenu();
+    }
+
+    function updateSelectedItemsSummary() {
+      const summary = document.getElementById('selected-items-summary');
+      const totalElement = document.getElementById('order-total');
+      
+      if (summary && totalElement) {
+        const selectedItems = Object.entries(selectedOrderItems).filter(([_, qty]) => qty > 0);
+        
+        if (selectedItems.length === 0) {
+          summary.innerHTML = '<div style="color: var(--gray-500); font-style: italic;">No items selected</div>';
+          totalElement.textContent = '0';
+        } else {
+          let total = 0;
+          const itemsHtml = selectedItems.map(([itemId, qty]) => {
+            const item = menuItems.find(m => m.id === itemId);
+            const itemTotal = item.price * qty;
+            total += itemTotal;
+            return `<div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span>${qty}x ${item.name}</span>
+              <span>₹${itemTotal}</span>
+            </div>`;
+          }).join('');
+          
+          summary.innerHTML = itemsHtml;
+          totalElement.textContent = total;
+        }
+      }
+    }
+
+    function clearSelectedItems() {
+      selectedOrderItems = {};
+      renderOrderMenu();
+      showToast('🗑️ Selection cleared');
+    }
+
+    function placeOrder() {
+      const selectedItems = Object.entries(selectedOrderItems).filter(([_, qty]) => qty > 0);
+      
+      if (selectedItems.length === 0) {
+        showToast('⚠️ Please select at least one item');
+        return;
+      }
+      
+      const table = document.getElementById('order-table');
+      const customer = document.getElementById('order-customer');
+      
+      if (!table || !customer) {
+        showToast('⚠️ Please fill in all required fields');
+        return;
+      }
+      
+      const items = selectedItems.map(([itemId, qty]) => {
+        const item = menuItems.find(m => m.id === itemId);
+        return `${qty}x ${item.name}`;
+      }).join(', ');
+      
+      const amount = Object.entries(selectedOrderItems).reduce((sum, [itemId, qty]) => {
+        const item = menuItems.find(m => m.id === itemId);
+        return sum + (item.price * qty);
+      }, 0);
+      
+      // Assign available staff member
+      const availableStaff = staff.filter(s => s.status === 'On Duty');
+      const assignedStaff = availableStaff.length > 0 ? availableStaff[Math.floor(Math.random() * availableStaff.length)].name : 'Unassigned';
+      
+      const newOrder = {
+        id: `#${orderCount++}`,
+        customer: customer.value || 'Walk-in',
+        table: 'T-' + table.value.split(' ')[1],
+        items: items,
+        amount: amount,
+        status: 'Pending',
+        waiter: assignedStaff,
+        time: new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })
+      };
+      
+      orders.unshift(newOrder);
+      
+      // Update table status
+      const tableNum = parseInt(table.value.split(' ')[1]);
+      const tableDataItem = tableData.find(t => t.num === tableNum);
+      if (tableDataItem) {
+        tableDataItem.status = 'occupied';
+        tableDataItem.covers = parseInt(document.getElementById('order-covers').value) || 2;
+      }
+      
+      closeModal('new-order');
+      showToast(`✅ Order #${orderCount - 1} placed successfully!`);
+      
+      // Reset form
+      selectedOrderItems = {};
+      customer.value = '';
+      
+      // Refresh displays
+      renderDashboard();
+      renderOrders();
+      renderTables();
+      renderBilling();
+    }
+
+    // Billing Functions
+    function renderBilling() {
+      const billOrder = document.getElementById('bill-order');
+      if (billOrder) {
+        const servedOrders = orders.filter(o => o.status === 'Served');
+        billOrder.innerHTML = '<option value="">— Select —</option>' +
+          servedOrders.map(order => 
+            `<option value="${order.id}">${order.table} — ${order.id} (₹${order.amount})</option>`
+          ).join('');
+      }
+    }
+
+    function generateBill() {
+      const billOrder = document.getElementById('bill-order');
+      const payMethod = document.getElementById('pay-method');
+      const discount = document.getElementById('discount');
+      
+      if (!billOrder || !billOrder.value) {
+        showToast('⚠️ Please select an order');
+        return;
+      }
+      
+      const order = orders.find(o => o.id === billOrder.value);
+      if (!order) {
+        showToast('⚠️ Order not found');
+        return;
+      }
+      
+      const discountAmount = order.amount * (parseInt(discount.value) || 0) / 100;
+      const finalAmount = order.amount - discountAmount;
+      const gst = finalAmount * 0.05;
+      const total = finalAmount + gst;
+      
+      const receipt = `
+        <div style="text-align: center; margin-bottom: 1rem;">
+          <h3 style="margin: 0; color: var(--primary);">🪔 Karnataka Kitchen</h3>
+          <p style="margin: 0.25rem 0; color: var(--gray-600); font-size: 0.875rem;">Bengaluru, Karnataka</p>
+        </div>
+        <div style="border-bottom: 1px dashed var(--gray-300); margin: 1rem 0;"></div>
+        <div style="margin-bottom: 1rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span><strong>Order:</strong> ${order.id}</span>
+            <span><strong>Table:</strong> ${order.table}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span><strong>Items:</strong></span>
+            <span>${order.items}</span>
+          </div>
+        </div>
+        <div style="border-bottom: 1px dashed var(--gray-300); margin: 1rem 0;"></div>
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>Subtotal:</span>
+            <span>₹${order.amount}</span>
+          </div>
+          ${parseInt(discount.value) > 0 ? `
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>Discount (${discount.value}%):</span>
+            <span>-₹${discountAmount}</span>
+          </div>
+          ` : ''}
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>GST (5%):</span>
+            <span>₹${gst}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.125rem; color: var(--primary);">
+            <span>Total:</span>
+            <span>₹${total}</span>
+          </div>
+        </div>
+        <div style="border-top: 1px dashed var(--gray-300); margin: 1rem 0; padding-top: 1rem;">
+          <div style="text-align: center; color: var(--gray-600); font-size: 0.75rem;">
+            <p>Payment: ${payMethod.value}</p>
+            <p>Thank you! Visit again! 🙏</p>
+          </div>
+        </div>
+      `;
+      
+      const receiptPreview = document.getElementById('receipt-preview');
+      if (receiptPreview) {
+        receiptPreview.innerHTML = receipt;
+      }
+      
+      // Update order status
+      order.status = 'Billed';
+      
+      showToast('🧾 Bill generated successfully!');
+      renderDashboard();
+      renderOrders();
+    }
+
+    // Menu Page
+    function renderMenu() {
+      const menuGrid = document.getElementById('menu-grid');
+      const categoryFilter = document.getElementById('menu-category');
+      
+      if (menuGrid) {
+        const filteredItems = categoryFilter && categoryFilter.value !== 'all' 
+          ? menuItems.filter(item => item.cat === categoryFilter.value)
+          : menuItems;
+          
+        menuGrid.innerHTML = filteredItems.map(item => `
+          <div class="menu-card">
+            <div class="menu-image">${item.emoji}</div>
+            <div class="menu-content">
+              <div class="menu-name">${item.name}</div>
+              <div class="menu-description">${item.cat} • ${item.prep} mins • ⭐ ${item.rating}</div>
+              <div class="menu-footer">
+                <span class="menu-price">₹${item.price}</span>
+                <span class="menu-category">${item.cat}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Customers Page
+    function renderCustomers() {
+      const customersBody = document.getElementById('customers-body');
+      if (customersBody) {
+        customersBody.innerHTML = customers.map(customer => `
+          <tr>
+            <td>${customer.id}</td>
+            <td><strong>${customer.name}</strong></td>
+            <td>${customer.phone}</td>
+            <td>${customer.email}</td>
+            <td>${customer.visits}</td>
+            <td>₹${customer.spent.toLocaleString()}</td>
+            <td><span class="badge badge-${customer.loyalty.toLowerCase()}">${customer.loyalty}</span></td>
+            <td>${customer.last}</td>
+            <td>
+              <button class="btn btn-sm btn-primary">View</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Reports Page
+    function renderReports() {
+      // Charts would be rendered here with actual data
+      console.log('Reports rendered');
+    }
+
+    // Filter Functions
+    function filterOrders() {
+      const filter = document.getElementById('order-filter');
+      const filteredOrders = filter && filter.value !== 'all' 
+        ? orders.filter(order => order.status === filter.value)
+        : orders;
+        
+      const ordersBody = document.getElementById('orders-body');
+      if (ordersBody) {
+        ordersBody.innerHTML = filteredOrders.map(order => `
+          <tr>
+            <td><strong>${order.id}</strong></td>
+            <td>${order.customer}</td>
+            <td>${order.table}</td>
+            <td>${order.items}</td>
+            <td>₹${order.amount}</td>
+            <td><span class="badge badge-${order.status.toLowerCase()}">${order.status}</span></td>
+            <td>${order.waiter}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="advanceOrder('${order.id}')">Advance</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelOrder('${order.id}')">Cancel</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function filterOrderMenu() {
+      const categoryFilter = document.getElementById('order-menu-category');
+      const menuGrid = document.getElementById('order-menu-grid');
+      
+      if (menuGrid) {
+        const filteredItems = categoryFilter && categoryFilter.value !== 'all'
+          ? menuItems.filter(item => item.cat === categoryFilter.value)
+          : menuItems;
+          
+        menuGrid.innerHTML = filteredItems.map(item => `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border: 1px solid var(--gray-200); border-radius: var(--radius); margin-bottom: 0.5rem;">
+            <div>
+              <strong>${item.emoji} ${item.name}</strong>
+              <span style="color: var(--gray-600); font-size: 0.875rem;">₹${item.price}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button class="btn btn-sm btn-secondary" onclick="updateItemQuantity('${item.id}', -1)">-</button>
+              <span style="min-width: 30px; text-align: center;">${selectedOrderItems[item.id] || 0}</span>
+              <button class="btn btn-sm btn-secondary" onclick="updateItemQuantity('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Search Customers
+    function searchCustomers() {
+      const searchTerm = document.getElementById('customer-search');
+      const customersBody = document.getElementById('customers-body');
+      
+      if (customersBody) {
+        const filteredCustomers = searchTerm && searchTerm.value
+          ? customers.filter(customer => 
+              customer.name.toLowerCase().includes(searchTerm.value.toLowerCase()) ||
+              customer.phone.includes(searchTerm.value) ||
+              customer.email.toLowerCase().includes(searchTerm.value.toLowerCase())
+            )
+          : customers;
+          
+        customersBody.innerHTML = filteredCustomers.map(customer => `
+          <tr>
+            <td>${customer.id}</td>
+            <td><strong>${customer.name}</strong></td>
+            <td>${customer.phone}</td>
+            <td>${customer.email}</td>
+            <td>${customer.visits}</td>
+            <td>₹${customer.spent.toLocaleString()}</td>
+            <td><span class="badge badge-${customer.loyalty.toLowerCase()}">${customer.loyalty}</span></td>
+            <td>${customer.last}</td>
+            <td>
+              <button class="btn btn-sm btn-primary">View</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Clock Update
+    function updateClock() {
+      const clock = document.getElementById('clock');
+      if (clock) {
+        const now = new Date();
+        clock.textContent = now.toLocaleTimeString('en-US', { hour12: false });
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', function() {
+      showPage('dashboard');
+      renderDashboard();
+      setInterval(updateClock, 1000);
+    });
+  </script>
+</body>
+</html>
+
+            
